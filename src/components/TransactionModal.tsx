@@ -5,6 +5,7 @@ import { erc20Abi, vaultAbi } from '../lib/abis'
 import { CHAIN_LABELS } from '../lib/constants'
 import { formatTokenAmount, parseTokenAmount } from '../lib/format'
 import type { VaultListToken, VaultReadData } from '../lib/types'
+import { UsdcFunding } from './UsdcFunding'
 
 interface TransactionModalProps {
   vault: VaultListToken
@@ -86,7 +87,7 @@ export const TransactionModal = (props: TransactionModalProps) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#21064E] p-6 text-pt-purple-50 shadow-2xl">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-[#21064E] p-6 text-pt-purple-50 shadow-2xl">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h2 className="font-grotesk text-3xl font-bold text-white">
@@ -166,6 +167,11 @@ export const TransactionModal = (props: TransactionModalProps) => {
                 </span>
               </div>
             </div>
+
+            {import.meta.env.VITE_BITPONT_FUNDING === 'true' &&
+              activeMode === 'deposit' && !isPending && !isConfirming && !hash && (
+                <UsdcFunding vault={vault} data={data} amount={parsedAmount} />
+              )}
 
             <div className="rounded-xl bg-white/10 p-4 text-sm text-pt-purple-200">
               <div className="flex justify-between gap-4">

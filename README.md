@@ -64,6 +64,12 @@ The dev server runs at `http://localhost:5173/` by default when using the comman
 - Bonus Rewards are contract-only in this static client. Do not add log scans, subgraphs, or app-owned indexing unless the product requirement changes.
 - Vault-specific TWAB rewards do not expose an enumerable promotion id range on-chain, so the account page can only fully discover pool-wide rewards without logs or a maintained off-chain id list.
 
+## Optional USDC funding
+
+Set `VITE_BITPONT_FUNDING=true` at build time to offer external quotes in the Arbitrum deposit modal. Unset it and rebuild to disable. The option appears only when the entered native USDC deposit exceeds a known wallet balance. Neither the account nor the amount is passed to Bitpont. A user funds their own wallet separately and returns for the usual approval and deposit.
+
+To check the enabled build, open Prize USDC on Arbitrum, enter more than the wallet holds and expand **Need USDC on Arbitrum?**. Check both destinations and the fee notice. Lower the amount to the available balance, switch to Withdraw, or select a different asset. The option should disappear. No signing is needed for these checks.
+
 ## Verification
 
 Before handing off changes, run:
