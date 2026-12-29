@@ -1,5 +1,12 @@
+import { formatUnits } from 'viem'
 import { NETWORK } from '../lib/constants'
 import type { VaultListToken, VaultReadData } from '../lib/types'
+import type { useVaultReads } from '../lib/useVaultReads'
+
+export type FundingRead = Pick<
+  ReturnType<typeof useVaultReads>,
+  'fetchStatus' | 'isEnabled' | 'isError' | 'isStale' | 'refetch'
+>
 
 const arbitrumUsdc = '0xaf88d065e77c8cc2239327c5edb3a432268e5831'
 
@@ -7,25 +14,52 @@ interface UsdcFundingProps {
   vault: VaultListToken
   data?: VaultReadData
   amount: bigint
+  read?: FundingRead
 }
 
-export function UsdcFunding({ vault, data, amount }: UsdcFundingProps) {
+export function UsdcFunding({ vault, data, amount, read }: UsdcFundingProps) {
   // Match the exact deposit asset. Bridged USDC.e and vault shares have different contracts.
   if (
     vault.chainId !== NETWORK.arbitrum ||
     vault.decimals !== 6 ||
-    vault.extensions?.underlyingAsset?.address.toLowerCase() !== arbitrumUsdc ||
+    vault.extensions?.underlyingAsset?.address?.toLowerCase() !== arbitrumUsdc ||
     data?.asset?.toLowerCase() !== arbitrumUsdc ||
-    data.walletAssetBalance === undefined ||
-    amount <= data.walletAssetBalance
+    !read?.isEnabled ||
+    amount <= 0n
   ) return null
+
+  const balance = data.walletAssetBalance
+  if (typeof balance === 'bigint' && amount <= balance) return null
+
+  // A refetch can retain the previous balance, even if the request fails.
+  const busy = read.fetchStatus !== 'idle'
+  const refresh = (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={() => void read.refetch({ cancelRefetch: false })}
+      className="mt-3 font-semibold text-pt-teal underline disabled:opacity-50"
+    >
+      {busy ? 'Checking balance...' : 'Refresh balance'}
+    </button>
+  )
+
+  if (busy || read.isError || read.isStale || typeof balance !== 'bigint' || balance < 0n) {
+    return (
+      <div role="status" className="rounded-xl bg-white/10 p-4 text-sm text-pt-purple-200">
+        {!busy && <p>Check your latest USDC balance before adding funds.</p>}
+        {refresh}
+      </div>
+    )
+  }
 
   return (
     <details className="rounded-xl bg-white/10 p-4 text-sm text-pt-purple-200">
       <summary className="cursor-pointer font-semibold text-white">Need USDC on Arbitrum?</summary>
       <p className="mt-2">
-        Fund your own wallet, keep ETH for gas, then return to deposit. Bitpont opens in a new tab
-        and can earn fees on eligible routes. Review the minimum received and fees there.
+        You need {formatUnits(amount - balance, vault.decimals)} more USDC. Fund your own wallet and
+        keep ETH for gas. Bitpont opens in a new tab and can earn fees on eligible routes. Check
+        the minimum received and fees there. Return here to refresh your balance before depositing.
       </p>
       <div className="mt-3 flex flex-col gap-3 font-semibold text-pt-teal">
         <a
@@ -43,6 +77,7 @@ export function UsdcFunding({ vault, data, amount }: UsdcFundingProps) {
           Bridge USDC from Polygon to Arbitrum
         </a>
       </div>
+      {refresh}
     </details>
   )
 }
