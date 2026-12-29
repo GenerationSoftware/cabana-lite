@@ -5,11 +5,12 @@ import { erc20Abi, vaultAbi } from '../lib/abis'
 import { CHAIN_LABELS } from '../lib/constants'
 import { formatTokenAmount, parseTokenAmount } from '../lib/format'
 import type { VaultListToken, VaultReadData } from '../lib/types'
-import { UsdcFunding } from './UsdcFunding'
+import { UsdcFunding, type FundingRead } from './UsdcFunding'
 
 interface TransactionModalProps {
   vault: VaultListToken
   data?: VaultReadData
+  fundingRead?: FundingRead
   account: Address
   connectedChainId?: number
   mode: 'deposit' | 'withdraw'
@@ -38,6 +39,7 @@ export const TransactionModal = (props: TransactionModalProps) => {
   })()
 
   const symbol = vault.extensions?.underlyingAsset?.symbol ?? vault.symbol
+  const walletBalance = data?.walletAssetBalance
   const isWrongChain = connectedChainId !== vault.chainId
   const isShutdown = data?.isPrizePoolShutdown ?? false
   const isDeprecated = vault.tags?.includes('deprecated') ?? false
@@ -160,7 +162,9 @@ export const TransactionModal = (props: TransactionModalProps) => {
               </div>
               <div className="mt-3 flex justify-between text-sm text-pt-purple-200">
                 <span>
-                  Wallet {formatTokenAmount(data?.walletAssetBalance, vault.decimals, { compact: true })}
+                  Wallet {typeof walletBalance === 'bigint' && walletBalance >= 0n
+                    ? formatTokenAmount(walletBalance, vault.decimals, { compact: true })
+                    : '...'}
                 </span>
                 <span>
                   Deposited {formatTokenAmount(data?.userAssets, vault.decimals, { compact: true })}
@@ -170,7 +174,7 @@ export const TransactionModal = (props: TransactionModalProps) => {
 
             {import.meta.env.VITE_BITPONT_FUNDING === 'true' &&
               activeMode === 'deposit' && !isPending && !isConfirming && !hash && (
-                <UsdcFunding vault={vault} data={data} amount={parsedAmount} />
+                <UsdcFunding vault={vault} data={data} amount={parsedAmount} read={props.fundingRead} />
               )}
 
             <div className="rounded-xl bg-white/10 p-4 text-sm text-pt-purple-200">
