@@ -13,20 +13,21 @@ interface VaultTransactionModalHostProps {
 export const VaultTransactionModalHost = (props: VaultTransactionModalHostProps) => {
   const { vault, mode, onModeChange, onClose } = props
   const { address, chain } = useAccount()
-  const { data, refetch } = useVaultReads(vault)
+  const reads = useVaultReads(vault)
 
   if (!address) return null
 
   return (
     <TransactionModal
       vault={vault}
-      data={data}
+      data={reads.data}
+      fundingRead={reads}
       account={address}
       connectedChainId={chain?.id}
       mode={mode}
       onModeChange={onModeChange}
       onClose={onClose}
-      onSettled={() => void refetch()}
+      onSettled={reads.refetch}
     />
   )
 }
