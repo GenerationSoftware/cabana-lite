@@ -5,10 +5,12 @@ import { erc20Abi, vaultAbi } from '../lib/abis'
 import { CHAIN_LABELS } from '../lib/constants'
 import { formatTokenAmount, parseTokenAmount } from '../lib/format'
 import type { VaultListToken, VaultReadData } from '../lib/types'
+import { UsdcFunding, type FundingRead } from './UsdcFunding'
 
 interface TransactionModalProps {
   vault: VaultListToken
   data?: VaultReadData
+  fundingRead?: FundingRead
   account: Address
   connectedChainId?: number
   mode: 'deposit' | 'withdraw'
@@ -37,6 +39,7 @@ export const TransactionModal = (props: TransactionModalProps) => {
   })()
 
   const symbol = vault.extensions?.underlyingAsset?.symbol ?? vault.symbol
+  const walletBalance = data?.walletAssetBalance
   const isWrongChain = connectedChainId !== vault.chainId
   const isShutdown = data?.isPrizePoolShutdown ?? false
   const isDeprecated = vault.tags?.includes('deprecated') ?? false
@@ -86,7 +89,7 @@ export const TransactionModal = (props: TransactionModalProps) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#21064E] p-6 text-pt-purple-50 shadow-2xl">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-[#21064E] p-6 text-pt-purple-50 shadow-2xl">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h2 className="font-grotesk text-3xl font-bold text-white">
@@ -159,13 +162,20 @@ export const TransactionModal = (props: TransactionModalProps) => {
               </div>
               <div className="mt-3 flex justify-between text-sm text-pt-purple-200">
                 <span>
-                  Wallet {formatTokenAmount(data?.walletAssetBalance, vault.decimals, { compact: true })}
+                  Wallet {typeof walletBalance === 'bigint' && walletBalance >= 0n
+                    ? formatTokenAmount(walletBalance, vault.decimals, { compact: true })
+                    : '...'}
                 </span>
                 <span>
                   Deposited {formatTokenAmount(data?.userAssets, vault.decimals, { compact: true })}
                 </span>
               </div>
             </div>
+
+            {import.meta.env.VITE_BITPONT_FUNDING === 'true' &&
+              activeMode === 'deposit' && !isPending && !isConfirming && !hash && (
+                <UsdcFunding vault={vault} data={data} amount={parsedAmount} read={props.fundingRead} />
+              )}
 
             <div className="rounded-xl bg-white/10 p-4 text-sm text-pt-purple-200">
               <div className="flex justify-between gap-4">
