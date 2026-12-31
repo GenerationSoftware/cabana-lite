@@ -76,6 +76,27 @@ export function UsdcFunding({ vault, data, amount, read }: UsdcFundingProps) {
         >
           Bridge USDC from Polygon to Arbitrum
         </a>
+        <a
+          href="https://www.bitpont.com/bridge/base/usdc/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Base USDC to Arbitrum
+        </a>
+        <a
+          href="https://www.bitpont.com/bridge/solana/usdc/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Solana USDC to Arbitrum
+        </a>
+        <a
+          href="https://www.bitpont.com/bridge/evm-56/usdc/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Binance-Peg USDC on BNB Smart Chain to Arbitrum
+        </a>
       </div>
       {refresh}
     </details>
