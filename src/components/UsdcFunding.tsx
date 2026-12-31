@@ -97,6 +97,48 @@ export function UsdcFunding({ vault, data, amount, read }: UsdcFundingProps) {
         >
           Bridge Binance-Peg USDC on BNB Smart Chain to Arbitrum
         </a>
+        <a
+          href="https://www.bitpont.com/bridge/ethereum/usdc/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Ethereum USDC to Arbitrum
+        </a>
+        <a
+          href="https://www.bitpont.com/bridge/optimism/usdc/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Optimism USDC to Arbitrum
+        </a>
+        <a
+          href="https://www.bitpont.com/bridge/avalanche/usdc/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Avalanche USDC to Arbitrum
+        </a>
+        <a
+          href="https://www.bitpont.com/bridge/evm-57073/usdc/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Ink USDC to Arbitrum
+        </a>
+        <a
+          href="https://www.bitpont.com/bridge/evm-56/usdt/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge Binance-Peg USDT on BNB Smart Chain to Arbitrum
+        </a>
+        <a
+          href="https://www.bitpont.com/bridge/evm-56/bnb/arbitrum/usdc/#bridgeTicket"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bridge BNB on BNB Smart Chain to Arbitrum
+        </a>
       </div>
       {refresh}
     </details>
